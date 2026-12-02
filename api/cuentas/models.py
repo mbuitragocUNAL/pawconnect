@@ -106,6 +106,14 @@ class CodigoVerificacion(models.Model):
     @classmethod
     def emitir(cls, celular: str) -> tuple["CodigoVerificacion", str]:
         codigo = f"{secrets.randbelow(10**6):06d}"
+        return cls._emitir_con_codigo(celular, codigo)
+
+    @classmethod
+    def emitir_demo(cls, celular: str, codigo: str) -> tuple["CodigoVerificacion", str]:
+        return cls._emitir_con_codigo(celular, codigo)
+
+    @classmethod
+    def _emitir_con_codigo(cls, celular: str, codigo: str) -> tuple["CodigoVerificacion", str]:
         minutos = settings.PAWCONNECT["CODIGO_SMS_MINUTOS"]
         obj = cls.objects.create(
             celular=celular, codigo_hash=cls._hash(codigo), vence_en=timezone.now() + timedelta(minutes=minutos)

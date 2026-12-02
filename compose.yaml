@@ -65,6 +65,8 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-pawconnect}:${POSTGRES_PASSWORD:-pawconnect}@db:5432/${POSTGRES_DB:-pawconnect}
       DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-solo-local-no-usar-en-produccion}
+      SMS_DEMO_ENABLED: ${SMS_DEMO_ENABLED:-true}
+      SMS_DEMO_CODE: ${SMS_DEMO_CODE:-123456}
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api
       RECONOCIMIENTO_URL: http://reconocimiento:8001
       S3_BUCKET: ${S3_BUCKET:-pawconnect-recortes}

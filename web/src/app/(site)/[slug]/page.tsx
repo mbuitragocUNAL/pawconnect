@@ -7,9 +7,7 @@ import { Notice } from "@/components/pawconnect/form"
 import { pendingRoutes } from "@/components/layout/nav"
 
 /*
- * Placeholder for every screen that exists in the design canvas but is not
- * built in React yet. Delete an entry from `pendingRoutes` once its real
- * page exists under src/app/(site)/<slug>/.
+ * Placeholder for routes that need approved legal copy before publication.
  */
 
 export function generateStaticParams() {
@@ -28,10 +26,10 @@ export default async function PendingPage({ params }: PageProps<"/[slug]">) {
 
   return (
     <section className="mx-auto flex max-w-[640px] flex-col gap-5 px-4 pt-10 desk:pt-16">
-      <span className="text-[13px] font-medium text-meta">Pantalla pendiente</span>
+      <span className="text-[13px] font-medium text-meta">Contenido por validar</span>
       <h1 className="text-[clamp(32px,2vw+20px,48px)] tracking-[-0.04em]">{route.title}</h1>
-      <Notice title="Esta pantalla ya está diseñada, falta pasarla a React.">
-        En el canvas: <span className="font-mono text-sm">{route.canvas}</span>
+      <Notice title="Esta información debe ser aprobada antes de publicarse.">
+        El equipo de PawConnect debe proporcionar y validar el contenido legal de esta sección.
       </Notice>
       <div className="flex flex-wrap gap-2">
         <Link href="/" className={buttonVariants({ variant: "tonal" })}>

@@ -17,6 +17,7 @@ export default function LoginPage() {
   const [name, setName] = useState("")
   const [consent, setConsent] = useState(false)
   const [accountExists, setAccountExists] = useState(false)
+  const [demoCode, setDemoCode] = useState<string | null>(null)
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
 
@@ -29,11 +30,17 @@ export default function LoginPage() {
     }
     setBusy(true)
     try {
-      const result = await apiFetch<{ enviado: boolean; cuenta_existente: boolean }>("/cuentas/codigo/", {
+      const result = await apiFetch<{
+        enviado: boolean
+        cuenta_existente: boolean
+        modo_demo: boolean
+        codigo_demo: string | null
+      }>("/cuentas/codigo/", {
         method: "POST",
         body: JSON.stringify({ celular }),
       })
       setAccountExists(result.cuenta_existente)
+      setDemoCode(result.modo_demo ? result.codigo_demo : null)
       setPhone(celular)
       setStep(2)
     } catch (requestError) {
@@ -106,6 +113,11 @@ export default function LoginPage() {
         </div>
       ) : (
         <div className="mt-6 flex flex-col gap-5">
+          {demoCode ? (
+            <Notice tone="privacy" title="Código simulado para esta demo">
+              No se envió un SMS. Ingresa <strong className="font-mono">{demoCode}</strong> para continuar.
+            </Notice>
+          ) : null}
           <Field label="Código de seis dígitos">
             <Input
               value={code}

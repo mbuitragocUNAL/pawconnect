@@ -19,13 +19,8 @@ export const phoneTabs: { href: string; label: string; icon: IconName; action?: 
   { href: "/mas", label: "Más", icon: "dots" },
 ]
 
-/** Routes that exist in the canvas but are not built in React yet. */
-export const pendingRoutes: Record<string, { title: string; canvas: string }> = {
-  reportes: { title: "Reportes en el mapa", canvas: "Web-Reportes / Movil-Mapa" },
-  adopcion: { title: "Adopción", canvas: "Web-Adopcion / Movil-Adopcion" },
-  guias: { title: "Guías y trámites", canvas: "Web-Guias / Movil-Guia" },
-  servicios: { title: "Servicios cercanos", canvas: "Web-Servicios / Movil-Servicios" },
-  mas: { title: "Más", canvas: "Movil-Mas" },
-  datos: { title: "Política de tratamiento de datos", canvas: "—" },
-  terminos: { title: "Términos de uso", canvas: "—" },
+/** Legal pages waiting for copy approved by the PawConnect team. */
+export const pendingRoutes: Record<string, { title: string }> = {
+  datos: { title: "Política de tratamiento de datos" },
+  terminos: { title: "Términos de uso" },
 }

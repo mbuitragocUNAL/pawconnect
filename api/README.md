@@ -30,6 +30,8 @@ Las reglas configurables (radio de búsqueda, ventana de días, límite diario, 
 
 ## Sesión
 
-1. `POST /api/cuentas/codigo/` con `{"celular": "+573001234567"}`. En desarrollo, el código aparece en el log del servidor.
+1. `POST /api/cuentas/codigo/` con `{"celular": "+573001234567"}`. Con `DJANGO_DEBUG=true`, se activa el modo demo: la respuesta incluye `modo_demo: true` y `codigo_demo: "123456"`; no se envía un SMS.
 2. `POST /api/cuentas/verificar/` con el código. Si la cuenta es nueva, también hace falta `"acepta_tratamiento": true` (casilla sin marcar por defecto).
 3. Responde un `token`. Las demás llamadas lo mandan como `Authorization: Token <token>`.
+
+El código demo fijo solo funciona con `DJANGO_DEBUG=true`; al desactivar debug, la API no acepta el código fijo ni lo incluye en la respuesta. El envío de SMS real aún requiere integrar un proveedor.

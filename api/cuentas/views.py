@@ -48,6 +48,8 @@ class UsuarioSerializer(serializers.ModelSerializer):
             {
                 "enviado": serializers.BooleanField(),
                 "cuenta_existente": serializers.BooleanField(),
+                "modo_demo": serializers.BooleanField(),
+                "codigo_demo": serializers.CharField(allow_null=True),
             },
         )
     },
@@ -58,18 +60,28 @@ class UsuarioSerializer(serializers.ModelSerializer):
 def pedir_codigo(request):
     """Envía un código de 6 dígitos por SMS (RF-01).
 
-    El proveedor de SMS está por confirmar (sección 7). Mientras tanto, en desarrollo
-    el código se escribe en el log del servidor.
+    En modo demo se usa un código fijo y se devuelve a la interfaz. Fuera de ese modo,
+    el proveedor de SMS debe entregar el código al usuario.
     """
     s = PedirCodigo(data=request.data)
     s.is_valid(raise_exception=True)
-    _, codigo = CodigoVerificacion.emitir(s.validated_data["celular"])
-    if settings.DEBUG:
-        log.warning("Código SMS para %s: %s", s.validated_data["celular"], codigo)
-    # TODO: enviar por el proveedor de SMS elegido.
-    cuenta_existente = Usuario.objects.filter(celular=s.validated_data["celular"]).exists()
+    celular: str = s.validated_data["celular"]
+    demo = settings.PAWCONNECT["SMS_DEMO_ENABLED"]
+    codigo_demo: str | None = settings.PAWCONNECT["SMS_DEMO_CODE"] if demo else None
+    if codigo_demo:
+        _, codigo = CodigoVerificacion.emitir_demo(celular, codigo_demo)
+    else:
+        _, codigo = CodigoVerificacion.emitir(celular)
+    if settings.DEBUG and not demo:
+        log.warning("Código SMS para %s: %s", celular, codigo)
+    cuenta_existente = Usuario.objects.filter(celular=celular).exists()
     return Response(
-        {"enviado": True, "cuenta_existente": cuenta_existente},
+        {
+            "enviado": True,
+            "cuenta_existente": cuenta_existente,
+            "modo_demo": demo,
+            "codigo_demo": codigo_demo,
+        },
         status=status.HTTP_202_ACCEPTED,
     )
 

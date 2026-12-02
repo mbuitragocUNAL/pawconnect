@@ -349,3 +349,40 @@ def test_codigo_informa_si_la_cuenta_ya_existe():  # RN-09
     assert r.status_code == 200
     u.refresh_from_db()
     assert u.nombre_publico == "Nombre original"
+
+
+def test_codigo_demo_usa_y_expone_el_codigo_fijo_solo_con_debug(settings):
+    settings.DEBUG = True
+    settings.PAWCONNECT = {**settings.PAWCONNECT, "SMS_DEMO_ENABLED": True, "SMS_DEMO_CODE": "123456"}
+    cel = "+573005556677"
+    r = APIClient().post("/api/cuentas/codigo/", {"celular": cel}, format="json")
+    assert r.status_code == 202
+    assert r.json()["modo_demo"] is True
+    assert r.json()["codigo_demo"] == "123456"
+
+    r = APIClient().post(
+        "/api/cuentas/verificar/",
+        {"celular": cel, "codigo": "123456", "acepta_tratamiento": True},
+        format="json",
+    )
+    assert r.status_code == 200
+    assert r.json()["token"]
+
+
+def test_codigo_demo_no_se_activa_con_debug_desactivado(settings):
+    settings.DEBUG = False
+    settings.PAWCONNECT = {**settings.PAWCONNECT, "SMS_DEMO_ENABLED": False, "SMS_DEMO_CODE": "123456"}
+    cel = "+573006667788"
+    with mock.patch("cuentas.models.secrets.randbelow", return_value=12345):
+        r = APIClient().post("/api/cuentas/codigo/", {"celular": cel}, format="json")
+    assert r.status_code == 202
+    assert r.json()["modo_demo"] is False
+    assert r.json()["codigo_demo"] is None
+
+    r = APIClient().post(
+        "/api/cuentas/verificar/",
+        {"celular": cel, "codigo": "123456", "acepta_tratamiento": True},
+        format="json",
+    )
+    assert r.status_code == 400
+    assert not Usuario.objects.filter(celular=cel).exists()

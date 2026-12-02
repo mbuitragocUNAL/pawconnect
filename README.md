@@ -64,10 +64,11 @@ Necesitan la base de datos de `docker compose`. Cada prueba nombra la regla que 
 
 ## Estado
 
-- **Módulo 1 (funcional este semestre):** en la API ya funcionan publicar, subir fotos con rechazo si no hay animal, buscar los 5 candidatos con pgvector, confirmar o descartar, la ficha del caso con historial y el contacto con dos llaves. Faltan las pantallas en `web/` conectadas a la API.
-- **Módulos 2 a 4 (interfaz navegable):** modelos, admin y endpoints de lectura listos. Las pantallas están diseñadas en el [canvas](https://claude.ai/artifact/RcCaJKD7shuT9pbPqvFKYd).
+- **Módulo 1 (prototipo funcional):** publicar y procesar fotos, buscar hasta cinco candidatos con pgvector, confirmar o descartar, revisar el caso y gestionar el contacto con dos llaves. Las pantallas principales están conectadas a la API. En modo desarrollo el ingreso usa el código simulado `123456`; no se envía un SMS real.
+- **Módulos informativos:** adopción, hogares de paso, guías, contactos de orientación y la sección móvil “Más” son navegables y usan el contenido de referencia entregado. Los enlaces y datos sujetos a cambios se señalan para confirmar en su fuente oficial.
+- **Aún pendiente para operación real:** proveedor SMS, contenido legal aprobado, el mapa de prestadores con registros verificados, alertas, tareas de retención/borrado y despliegue seguro. Las páginas informativas no reemplazan esos flujos de negocio.
 
-Lo que falta está en [docs/arquitectura.md](docs/arquitectura.md#pendiente).
+El detalle está en [docs/arquitectura.md](docs/arquitectura.md#pendiente).
 
 ## Créditos
 

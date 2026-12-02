@@ -18,13 +18,13 @@ Seis componentes, como en la sección 7 de los [requisitos](requisitos.md). La i
 
 | Carpeta | Componente | Tecnología | Estado |
 |---|---|---|---|
-| `web/` | Interfaz | Next.js 16, React 19, Tailwind 4, shadcn/ui sobre Base UI | Sistema de diseño, inicio y vitrina `/sistema`. Las demás pantallas siguen en el canvas |
-| `api/` | API | Django 6, Django REST Framework, drf-spectacular | Modelos de la sección 7.1 y Módulo 1 con pruebas. Los módulos 2 a 4 tienen modelos y lectura |
+| `web/` | Interfaz | Next.js 16, React 19, Tailwind 4, shadcn/ui sobre Base UI | Flujos principales del Módulo 1, mapa de reportes y módulos informativos de adopción, guías y orientación |
+| `api/` | API | Django 6, Django REST Framework, drf-spectacular | Flujos del Módulo 1 con pruebas; modelos, admin y endpoints de lectura para organizaciones, adopción y guías |
 | `reconocimiento/` | Servicio de reconocimiento | FastAPI, PyTorch, Transformers | Funciona. Es el prototipo `pawmatch` con una capa HTTP |
 | `compose.yaml` → `db` | Base de datos con vectores | PostgreSQL 17 + pgvector, índice HNSW coseno | Funciona |
 | `compose.yaml` → `almacenamiento` | Almacenamiento de imágenes | MinIO en desarrollo (S3 compatible) | Funciona en compose |
-| — | Mapas | MapLibre u OpenStreetMap | Pendiente. `ZoneMap` es la ilustración; `zonePaint` y `ZONE_RADIUS_M` son las reglas que el mapa real debe usar |
-| — | SMS | Proveedor por confirmar | Pendiente. En desarrollo el código sale en el log de la API |
+| `web/` | Mapa de reportes | MapLibre + teselas OpenStreetMap | Implementado con áreas públicas aproximadas de los reportes. No es aún un directorio completo de prestadores |
+| `api/cuentas` | Verificación de celular | Código de un solo uso | En desarrollo se simula con `123456`; proveedor de SMS real pendiente |
 
 ## Decisiones
 
@@ -57,9 +57,9 @@ Seis componentes, como en la sección 7 de los [requisitos](requisitos.md). La i
 | RF-05, HU-05 | `POST /api/candidatos/{id}/decision/` |
 | RF-06, RN-01 | `Caso`, `EventoCaso`, `GET/POST /api/reportes/{id}/caso/` |
 | RF-07, RN-05 | `api/contacto`: `/api/contacto/`, `aceptar`, `rechazar`, `mensajes` |
-| RF-08 | `POST /api/adopcion/`: solo una fundación con sello aprobado |
-| RF-09 | `GET /api/guias/` |
-| RF-10, RF-14 | `GET /api/organizaciones/?categoria=&urgencias=1` |
+| RF-08 | `POST /api/adopcion/`: solo una fundación con sello aprobado; la página informativa de adopción aún no consume estos registros |
+| RF-09 | `GET /api/guias/`; la interfaz actual contiene guías de referencia estáticas del documento de contenidos |
+| RF-10, RF-14 | `GET /api/organizaciones/?categoria=&urgencias=1`; requiere organizaciones reales aprobadas para completar el directorio y su mapa |
 | RF-11 | `/api/alertas/`. El envío de avisos está pendiente |
 | RF-12, RF-18 | `/admin/` + `moderacion.Auditoria` |
 | RF-13, RNF-05 | `Consentimiento`; `DELETE /api/cuentas/yo/`. El borrado programado está pendiente |
@@ -70,9 +70,10 @@ Cada regla que tiene prueba la nombra en `api/tests/test_modulo1.py`.
 
 ## Pendiente
 
-- Conectar `web/` a la API (hoy usa datos de ejemplo en `web/src/lib/sample.ts`).
-- Mapa real con MapLibre.
-- Proveedor de SMS.
+- Proveedor de SMS y configuración de producción; `123456` solo está habilitado con `DEBUG=true`.
+- Conectar la página de adopción a los registros de fundaciones verificadas y cargar contenido aprobado en `GuiaTramite`.
+- Directorio y mapa de servicios con datos reales de organizaciones, coordenadas y horarios verificados.
 - Avisos por zona (RF-11): una tarea que, al publicar un reporte, busque `SuscripcionAlerta` activas dentro del radio.
 - Tareas programadas: borrado de cuenta en ≤ 15 días hábiles (RNF-05), borrado de coordenada exacta 30 días después de cerrar y de recorte y vector a los 12 meses (RN-08), vencimiento de avistamientos.
+- Aprobar y publicar los textos legales de tratamiento de datos y términos de uso.
 - Producción: gunicorn, HTTPS (RNF-06), una imagen de PyTorch solo CPU para `reconocimiento`.

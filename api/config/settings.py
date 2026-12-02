@@ -6,6 +6,7 @@ Postgres + pgvector de `docker compose`.
 """
 
 import os
+import re
 from pathlib import Path
 
 import dj_database_url
@@ -29,6 +30,10 @@ DEBUG = env_bool("DJANGO_DEBUG", True)
 SECRET_KEY = env("DJANGO_SECRET_KEY", "dev-solo-local-no-usar-en-produccion" if DEBUG else None)
 if not SECRET_KEY:
     raise RuntimeError("Falta DJANGO_SECRET_KEY")
+SMS_DEMO_ENABLED = DEBUG and env_bool("SMS_DEMO_ENABLED", DEBUG)
+SMS_DEMO_CODE = env("SMS_DEMO_CODE", "123456") or "123456"
+if SMS_DEMO_ENABLED and not re.fullmatch(r"\d{6}", SMS_DEMO_CODE):
+    raise RuntimeError("SMS_DEMO_CODE debe contener seis dígitos.")
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,api")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:3000")
@@ -172,6 +177,8 @@ PAWCONNECT = {
     "VIGENCIA_AVISTAMIENTO_DIAS": 7,  # propuesta «Visto en la calle»
     "CODIGO_SMS_MINUTOS": 5,
     "CODIGO_SMS_INTENTOS": 5,
+    "SMS_DEMO_ENABLED": SMS_DEMO_ENABLED,
+    "SMS_DEMO_CODE": SMS_DEMO_CODE,
 }
 
 if not DEBUG:
