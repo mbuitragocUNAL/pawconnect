@@ -34,7 +34,9 @@ async def lifespan(_app: FastAPI):
     # En el servidor se cargan los modelos al arrancar, para que la primera foto
     # de una persona no espere la carga (~1 GB de pesos).
     if os.environ.get("RECONOCIMIENTO_PRECARGAR") == "1":
-        models()
+        m = models()
+        m.detector()
+        m.embedder()
     yield
 
 
