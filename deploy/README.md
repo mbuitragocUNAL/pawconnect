@@ -27,6 +27,8 @@ persona ──HTTPS──▶ CloudFront ──HTTP──▶ EC2 :80  proxy (ngin
 - `compose.yaml`: los servicios del servidor.
 - `nginx.conf`: el proxy que reparte entre la web y la API.
 - `actualizar.sh`: trae la última versión de la rama y reconstruye.
+- `verificar_modelos.sh`: revisa que el reconocimiento tenga los modelos cargados y corre el banco de fotos de Wikimedia Commons (debe dar recall@1 de 24 de 29).
+- `demo/`: cargadores de datos de demostración (ver abajo).
 
 ## Publicar un cambio
 
@@ -38,6 +40,13 @@ aws ssm send-command --region us-east-2 --document-name AWS-RunShellScript \
   --targets Key=tag:proyecto,Values=pawconnect \
   --parameters 'commands=["sh /opt/pawconnect/deploy/actualizar.sh"]'
 ```
+
+## Datos de demostración
+
+- `demo/cargar_demo.py`: 13 reportes con fotos de Wikimedia Commons en distintas zonas de Bogotá y Chía (cuentas `+5730000001xx`).
+- `demo/cargar_equipo.py`: las mascotas del equipo como perdidas, con sus fotos de registro (`reconocimiento/fotos-equipo/`, fuera de git; cuentas `+5730000002xx`).
+
+Para la demostración en vivo quedan sin publicar las fotos de `encontrada/` de Bo, de Larry y de cada mascota del equipo: publicar una como «Encontré» cerca de su zona muestra a la mascota perdida en el primer puesto.
 
 ## Crear un administrador
 
