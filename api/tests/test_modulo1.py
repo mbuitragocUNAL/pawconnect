@@ -395,3 +395,18 @@ def test_codigo_demo_no_se_activa_con_debug_desactivado(settings):
     )
     assert r.status_code == 400
     assert not Usuario.objects.filter(celular=cel).exists()
+
+
+def test_codigo_demo_funciona_sin_debug_si_se_activa_aparte(settings):  # despliegue de demostración
+    settings.DEBUG = False
+    settings.PAWCONNECT = {**settings.PAWCONNECT, "SMS_DEMO_ENABLED": True, "SMS_DEMO_CODE": "123456"}
+    cel = "+573007778899"
+    r = APIClient().post("/api/cuentas/codigo/", {"celular": cel}, format="json")
+    assert r.status_code == 202
+    assert r.json()["codigo_demo"] == "123456"
+    r = APIClient().post(
+        "/api/cuentas/verificar/",
+        {"celular": cel, "codigo": "123456", "acepta_tratamiento": True},
+        format="json",
+    )
+    assert r.status_code == 200

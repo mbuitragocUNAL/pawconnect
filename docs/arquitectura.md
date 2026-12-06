@@ -70,7 +70,7 @@ Cada regla que tiene prueba la nombra en `api/tests/test_modulo1.py`.
 
 ## Pendiente
 
-- Proveedor de SMS y configuración de producción; `123456` solo está habilitado con `DEBUG=true`.
+- Proveedor de SMS y configuración de producción; `123456` solo está habilitado con el modo demo (`SMS_DEMO_ENABLED`), que el despliegue de demostración activa con `DEBUG=false`.
 - Conectar la página de adopción a los registros de fundaciones verificadas y cargar contenido aprobado en `GuiaTramite`.
 - Directorio y mapa de servicios con datos reales de organizaciones, coordenadas y horarios verificados.
 - Avisos por zona (RF-11): una tarea que, al publicar un reporte, busque `SuscripcionAlerta` activas dentro del radio.

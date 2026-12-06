@@ -30,7 +30,10 @@ DEBUG = env_bool("DJANGO_DEBUG", True)
 SECRET_KEY = env("DJANGO_SECRET_KEY", "dev-solo-local-no-usar-en-produccion" if DEBUG else None)
 if not SECRET_KEY:
     raise RuntimeError("Falta DJANGO_SECRET_KEY")
-SMS_DEMO_ENABLED = DEBUG and env_bool("SMS_DEMO_ENABLED", DEBUG)
+# Sin proveedor de SMS, el código demo fijo es la única forma de entrar. Por defecto
+# sigue a DEBUG; un despliegue de demostración lo activa aparte con SMS_DEMO_ENABLED=true
+# sin tener que encender DEBUG (que expone páginas de error con detalles internos).
+SMS_DEMO_ENABLED = env_bool("SMS_DEMO_ENABLED", DEBUG)
 SMS_DEMO_CODE = env("SMS_DEMO_CODE", "123456") or "123456"
 if SMS_DEMO_ENABLED and not re.fullmatch(r"\d{6}", SMS_DEMO_CODE):
     raise RuntimeError("SMS_DEMO_CODE debe contener seis dígitos.")

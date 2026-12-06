@@ -17,6 +17,7 @@ from __future__ import annotations
 import base64
 import io
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -27,7 +28,18 @@ import pawmatch
 MAX_BYTES = int(os.environ.get("RECONOCIMIENTO_MAX_BYTES", 10 * 1024 * 1024))  # 10 MB
 MAX_LADO = 1600  # se reduce antes de detectar; basta para un recorte nítido
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # En el servidor se cargan los modelos al arrancar, para que la primera foto
+    # de una persona no espere la carga (~1 GB de pesos).
+    if os.environ.get("RECONOCIMIENTO_PRECARGAR") == "1":
+        models()
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="PawConnect · reconocimiento",
     version="0.1.0",
     description="Detecta y recorta al animal (OWL-ViT) y genera su vector de rasgos (DINOv2).",

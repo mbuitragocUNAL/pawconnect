@@ -24,3 +24,14 @@ only-include = ["pawmatch.py", "servicio.py"]
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+# En Linux (el servidor) PyTorch solo CPU: el paquete por defecto trae las librerías
+# de CUDA (varios GB) que una máquina sin GPU no usa. En macOS no cambia nada.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

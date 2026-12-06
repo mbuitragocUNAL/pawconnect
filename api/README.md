@@ -30,8 +30,8 @@ Las reglas configurables (radio de búsqueda, ventana de días, límite diario, 
 
 ## Sesión
 
-1. `POST /api/cuentas/codigo/` con `{"celular": "+573001234567"}`. Con `DJANGO_DEBUG=true`, se activa el modo demo: la respuesta incluye `modo_demo: true` y `codigo_demo: "123456"`; no se envía un SMS.
+1. `POST /api/cuentas/codigo/` con `{"celular": "+573001234567"}`. Con el modo demo activo (`SMS_DEMO_ENABLED=true`, encendido por defecto cuando `DJANGO_DEBUG=true`): la respuesta incluye `modo_demo: true` y `codigo_demo: "123456"`; no se envía un SMS.
 2. `POST /api/cuentas/verificar/` con el código. Si la cuenta es nueva, también hace falta `"acepta_tratamiento": true` (casilla sin marcar por defecto).
 3. Responde un `token`. Las demás llamadas lo mandan como `Authorization: Token <token>`.
 
-El código demo fijo solo funciona con `DJANGO_DEBUG=true`; al desactivar debug, la API no acepta el código fijo ni lo incluye en la respuesta. El envío de SMS real aún requiere integrar un proveedor.
+El código demo fijo solo funciona con el modo demo activo. Sigue a `DJANGO_DEBUG` salvo que `SMS_DEMO_ENABLED` diga otra cosa: el despliegue de demostración en AWS corre con `DJANGO_DEBUG=false` y `SMS_DEMO_ENABLED=true` (ver [`../deploy/`](../deploy/)). Con el modo demo apagado, la API no acepta el código fijo ni lo incluye en la respuesta. El envío de SMS real aún requiere integrar un proveedor.
