@@ -30,6 +30,15 @@ def media_tmp(settings, tmp_path):
     settings.STORAGES = {**settings.STORAGES, "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"}}
 
 
+@pytest.fixture(autouse=True)
+def limite_de_codigos_limpio():
+    # CodigoThrottle (5 por hora) cuenta en la caché: sin limpiarla, una prueba
+    # hereda las solicitudes de código de las anteriores y recibe 429.
+    from django.core.cache import cache
+
+    cache.clear()
+
+
 _n = 0
 
 
