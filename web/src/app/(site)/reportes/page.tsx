@@ -5,20 +5,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ReportCard } from "@/components/pawconnect/report-card"
 import { Notice } from "@/components/pawconnect/form"
-import { apiAssetUrl, apiFetch } from "@/lib/api"
+import { fetchReports } from "@/lib/reportes"
 import type { Report } from "@/lib/domain"
-
-type ApiReport = {
-  id: string
-  tipo: "perdido" | "encontrado" | "visto"
-  especie: "perro" | "gato"
-  nombre: string
-  fecha_evento: string
-  zona: { nombre: string }
-  fotos: { recorte: string }[]
-}
-
-type Paginated<T> = { count: number; next: string | null; previous: string | null; results: T[] }
 
 export default function ReportsPage() {
   const [reports, setReports] = useState<Report[]>([])
@@ -34,25 +22,7 @@ export default function ReportsPage() {
       const query = new URLSearchParams()
       if (species) query.set("especie", species)
       if (zone) query.set("zona", zone)
-      const response = await apiFetch<Paginated<ApiReport> | ApiReport[]>(
-        `/reportes/${query.size ? `?${query}` : ""}`
-      )
-      const data = Array.isArray(response) ? response : response.results
-      setReports(
-        data.map((item) => ({
-          id: item.id,
-          type: item.tipo,
-          species: item.especie,
-          title: item.nombre || `${item.especie === "perro" ? "Perro" : "Gato"} ${item.tipo}`,
-          zone: item.zona.nombre,
-          when: new Date(`${item.fecha_evento}T12:00:00`).toLocaleDateString("es-CO", {
-            day: "numeric",
-            month: "short",
-          }),
-          photo: apiAssetUrl(item.fotos[0]?.recorte),
-          alt: `Reporte ${item.nombre || item.especie}`,
-        }))
-      )
+      setReports(await fetchReports(query))
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "No pudimos cargar los reportes.")
     } finally {

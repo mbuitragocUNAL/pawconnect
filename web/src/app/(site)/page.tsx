@@ -1,9 +1,8 @@
 import Link from "next/link"
 import { cn } from "cn"
 import { Icon, type IconName } from "@/components/pawconnect/icon"
-import { ReportCard, ReportRow } from "@/components/pawconnect/report-card"
+import { RecentReports } from "@/components/pawconnect/recent-reports"
 import { ZoneMap } from "@/components/pawconnect/zone-map"
-import { byId, sampleReports } from "@/lib/sample"
 
 const wrap = "mx-auto max-w-[1280px] px-4 desk:px-8"
 const h2 = "text-[clamp(26px,1.4vw+18px,42px)]"
@@ -123,24 +122,21 @@ export default function HomePage() {
               Cada reporte es un área de 500 m, nunca un punto
             </span>
             <div className="absolute inset-x-4 bottom-4 grid grid-cols-2 gap-2.5">
-              <ReportRow report={byId("anden")} href="/reportes" />
-              <ReportRow report={byId("mora")} href="/reportes" />
+              <RecentReports variant="rows" count={2} />
             </div>
           </ZoneMap>
         </div>
       </section>
 
-      {/* Phone: nearby list */}
+      {/* Phone: latest reports */}
       <section className={cn(wrap, "flex flex-col gap-3 desk:hidden")}>
         <div className="flex items-baseline justify-between">
-          <h2 className="text-xl">Cerca de Suba</h2>
+          <h2 className="text-xl">Reportes recientes</h2>
           <Link href="/mapa" className="text-sm font-medium underline decoration-line-strong underline-offset-[3px]">
             Ver en el mapa
           </Link>
         </div>
-        <ReportRow report={byId("anden")} href="/reportes" />
-        <ReportRow report={byId("lucas")} href="/reportes" />
-        <ReportRow report={byId("negra")} href="/reportes" />
+        <RecentReports variant="rows" count={3} />
       </section>
 
       {/* Web: recent grid */}
@@ -151,11 +147,7 @@ export default function HomePage() {
             Ver todos en el mapa
           </Link>
         </div>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
-          {sampleReports.slice(0, 4).map((r) => (
-            <ReportCard key={r.id} report={r} href="/reportes" />
-          ))}
-        </div>
+        <RecentReports variant="cards" count={4} />
       </section>
 
       <section className={cn(wrap, "pt-14 desk:pt-22")}>
